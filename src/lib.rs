@@ -10,7 +10,7 @@ pub mod load;
 mod output;
 pub mod parse;
 mod process;
-#[cfg(unix)]
+#[cfg(all(unix, not(target_arch = "wasm32")))]
 mod process_posix;
 #[cfg(windows)]
 mod process_win;

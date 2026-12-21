@@ -1,6 +1,6 @@
 //! Exposes process::run_command, a wrapper around platform-native process execution.
 
-#[cfg(unix)]
+#[cfg(all(unix, not(target_arch = "wasm32")))]
 pub use crate::process_posix::run_command;
 #[cfg(windows)]
 pub use crate::process_win::run_command;

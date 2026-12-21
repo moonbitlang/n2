@@ -1,4 +1,4 @@
-#[cfg(unix)]
+#[cfg(all(unix, not(target_arch = "wasm32")))]
 mod unix {
     pub fn use_fancy() -> bool {
         if std::env::var("TERM").as_deref() == Ok("dumb") {
@@ -24,7 +24,7 @@ mod unix {
     }
 }
 
-#[cfg(unix)]
+#[cfg(all(unix, not(target_arch = "wasm32")))]
 pub use unix::*;
 
 #[cfg(windows)]
