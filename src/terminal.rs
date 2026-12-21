@@ -4,6 +4,11 @@ mod unix {
         if std::env::var("TERM").as_deref() == Ok("dumb") {
             return false;
         }
+        // FancyConsoleProgress joins its printer thread on drop.
+        #[cfg(target_os = "emscripten")]
+        if crate::on_emscripten_runtime_thread() {
+            return false;
+        }
         unsafe {
             libc::isatty(/* stdout */ 1) == 1
         }
@@ -71,7 +76,7 @@ mod windows {
 #[cfg(windows)]
 pub use windows::*;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(unix)))]
 mod wasm {
     pub fn use_fancy() -> bool {
         false
@@ -82,5 +87,5 @@ mod wasm {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(unix)))]
 pub use wasm::*;

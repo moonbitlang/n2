@@ -10,7 +10,7 @@ pub mod load;
 mod output;
 pub mod parse;
 mod process;
-#[cfg(unix)]
+#[cfg(all(unix, not(target_os = "emscripten")))]
 mod process_posix;
 #[cfg(windows)]
 mod process_win;
@@ -23,6 +23,17 @@ mod task;
 pub mod terminal;
 pub mod trace;
 pub mod work;
+
+// Single-threaded builds always run here. With pthreads, joining a worker
+// here can deadlock when that worker proxies terminal I/O to the runtime.
+#[cfg(target_os = "emscripten")]
+fn on_emscripten_runtime_thread() -> bool {
+    extern "C" {
+        fn emscripten_is_main_runtime_thread() -> libc::c_int;
+    }
+    // SAFETY: This Emscripten query has no preconditions.
+    unsafe { emscripten_is_main_runtime_thread() != 0 }
+}
 
 #[cfg(feature = "jemalloc")]
 #[cfg(not(any(windows, target_arch = "wasm32")))]

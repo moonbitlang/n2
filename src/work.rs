@@ -770,6 +770,11 @@ impl<'a> Work<'a> {
                     Some(id) => id,
                     None => break,
                 };
+                // Even -j1 needs a worker. Up-to-date builds never reach this point.
+                #[cfg(target_os = "emscripten")]
+                if crate::on_emscripten_runtime_thread() {
+                    anyhow::bail!("cannot wait for build workers on the Emscripten runtime thread");
+                }
                 let build = &self.graph.builds[id];
                 tracing::info!(buildid = ?id, location = %build.location, "executing build");
                 self.build_states.set(id, build, BuildState::Running);
